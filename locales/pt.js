@@ -521,3 +521,22 @@ window.I18n.registerPack("pt", { dict: {
   "game.hint.lander": "← → rodar · ↑ / ESPAÇO propulsão — ou mantém os botões",
   "game.hint.sling": "Arrasta a partir da sonda para apontar · larga para lançar"
 } });
+
+// Page metadata (used by scripts/prerender.js for the per-language pages)
+window.I18n.registerPack("pt", { dict: {
+  "meta.title": "LIFTOFF // O Índice de Simuladores de Foguetes",
+  "meta.desc": "Nove simuladores de foguetes escolhidos a dedo — de foguetes de modelismo caseiros a cabines completas da Apollo. Com notícias diárias de voos espaciais, contagens regressivas de lançamentos ao vivo e um questionário de recomendação.",
+  "meta.og.title": "LIFTOFF // O Índice de Simuladores de Foguetes",
+  "meta.og.desc": "Nove simuladores de foguetes escolhidos a dedo — do modelismo às cabines da Apollo. Dados de lançamentos ao vivo, estatísticas e uma calculadora de Δv. EN · ES · FR · DE · PT.",
+  "meta.tw.desc": "Nove simuladores de foguetes escolhidos a dedo — do modelismo às cabines da Apollo."
+} });
+
+// Accessibility strings (merged into the dict above by registerPack)
+window.I18n.registerPack("pt", { dict: {
+  "a11y.skip": "Saltar para o conteúdo",
+  "a11y.filters": "Filtrar simuladores por categoria",
+  "a11y.sources": "Filtrar notícias por fonte",
+  "game.ctl.left": "Rodar para a esquerda",
+  "game.ctl.up": "Propulsão",
+  "game.ctl.right": "Rodar para a direita"
+} });

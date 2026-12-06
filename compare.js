@@ -45,7 +45,7 @@ window.Compare = (function () {
         <div class="cmp-head">
           <div class="cmp-glyph">${sim.glyph || "🚀"}</div>
           <div class="cmp-headinfo">
-            <select class="cmp-select" data-side="${side}">
+            <select class="cmp-select" data-side="${side}" aria-label="${t(side === "a" ? "compare.pickA" : "compare.pickB")}">
               ${window.SIMS.map(s => `<option value="${s.id}"${s.id === sim.id ? " selected" : ""}>${escapeHtml(s.name)}</option>`).join("")}
             </select>
             <div class="cmp-tag">${escapeHtml(sim.tagline)}</div>
@@ -134,7 +134,7 @@ window.Compare = (function () {
         <div class="cmp-actions">
           <button class="btn" data-swap><span>${t("compare.swap")}</span><span class="arrow">⇄</span></button>
           <button class="btn" data-share><span>${t("compare.share")}</span><span class="arrow">↗</span></button>
-          <span class="cmp-share-msg" data-share-msg hidden>${t("detail.shared")}</span>
+          <span class="cmp-share-msg" data-share-msg role="status" hidden>${t("detail.shared")}</span>
         </div>
       </div>
 
@@ -163,6 +163,9 @@ window.Compare = (function () {
       const [a, b] = ensureIds(parsed);
       history.replaceState(null, "", `#/compare/${b}/${a}`);
       render();
+      // render() rebuilt the view; keep keyboard focus on the swap button
+      const again = view.querySelector("[data-swap]");
+      if (again) again.focus();
     });
     view.querySelector("[data-share]").addEventListener("click", async () => {
       if (window.LFAudio) window.LFAudio.click();
@@ -193,6 +196,9 @@ window.Compare = (function () {
         }
         history.replaceState(null, "", `#/compare/${a}/${b}`);
         render();
+        // render() rebuilt the view; return focus to the select that changed
+        const again = view.querySelector(`.cmp-select[data-side="${sel.dataset.side}"]`);
+        if (again) again.focus();
       });
     });
   }

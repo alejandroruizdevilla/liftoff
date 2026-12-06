@@ -80,6 +80,9 @@ window.Quiz = (function () {
     answers: {}
   };
 
+  let restoreFocus = null;
+  let untrap = null;
+
   function reset() {
     state.step = 0;
     state.answers = {};
@@ -88,15 +91,23 @@ window.Quiz = (function () {
   function open() {
     state.open = true;
     reset();
+    const modal = document.getElementById("quizModal");
+    restoreFocus = window.A11y ? window.A11y.remember() : null;
     render();
-    document.getElementById("quizModal").classList.add("active");
+    modal.classList.add("active");
     document.body.style.overflow = "hidden";
+    if (window.A11y) {
+      untrap = window.A11y.trap(modal);
+      window.A11y.focusPanel(modal, ".quiz-panel");
+    }
   }
 
   function close() {
     state.open = false;
     document.getElementById("quizModal").classList.remove("active");
     document.body.style.overflow = "";
+    if (untrap) { untrap(); untrap = null; }
+    if (restoreFocus) { restoreFocus(); restoreFocus = null; }
   }
 
   function pick(qKey, optKey) {
@@ -108,6 +119,8 @@ window.Quiz = (function () {
     } else {
       renderResult();
     }
+    // Each step replaces the panel, so put focus back on the dialog content
+    if (window.A11y) window.A11y.focusPanel(document.getElementById("quizModal"), ".quiz-panel");
   }
 
   function escapeHtml(s) {
@@ -120,7 +133,7 @@ window.Quiz = (function () {
     const progress = ((state.step + 1) / QUESTIONS.length) * 100;
     modal.innerHTML = `
       <div class="quiz-backdrop" data-close></div>
-      <div class="quiz-panel" role="dialog" aria-modal="true">
+      <div class="quiz-panel" role="dialog" aria-modal="true" aria-label="${t("quiz.title")}">
         <button class="quiz-close" data-close>${t("quiz.close")} ✕</button>
         <div class="quiz-head">
           <div class="quiz-eyebrow">${t("quiz.title")}</div>
@@ -128,7 +141,7 @@ window.Quiz = (function () {
           <div class="quiz-progress"><div class="quiz-progress-fill" style="width:${progress}%"></div></div>
           <div class="quiz-step">Q ${state.step + 1} / ${QUESTIONS.length}</div>
         </div>
-        <h3 class="quiz-question">${t(q.i18nKey)}</h3>
+        <h2 class="quiz-question">${t(q.i18nKey)}</h2>
         <div class="quiz-options">
           ${q.options.map(o => `
             <button class="quiz-opt" data-pick data-q="${q.key}" data-opt="${o.key}">
@@ -153,7 +166,7 @@ window.Quiz = (function () {
       : "best overall fit";
     modal.innerHTML = `
       <div class="quiz-backdrop" data-close></div>
-      <div class="quiz-panel quiz-result" role="dialog" aria-modal="true">
+      <div class="quiz-panel quiz-result" role="dialog" aria-modal="true" aria-label="${t("quiz.result")}">
         <button class="quiz-close" data-close>${t("quiz.close")} ✕</button>
         <div class="quiz-head">
           <div class="quiz-eyebrow">${t("quiz.result")}</div>
@@ -161,7 +174,7 @@ window.Quiz = (function () {
         <div class="quiz-pick">
           <div class="quiz-pick-glyph">${sim.glyph || "🚀"}</div>
           <div class="quiz-pick-body">
-            <h3>${escapeHtml(sim.name)}</h3>
+            <h2>${escapeHtml(sim.name)}</h2>
             <div class="quiz-pick-tag">${escapeHtml(sim.tagline)}</div>
             <p class="quiz-pick-desc">${escapeHtml(sim.shortDesc)}</p>
             <div class="quiz-pick-why"><strong>${t("quiz.why")}:</strong> ${escapeHtml(why)}</div>
@@ -210,6 +223,7 @@ window.Quiz = (function () {
         if (window.LFAudio) window.LFAudio.click();
         reset();
         render();
+        if (window.A11y) window.A11y.focusPanel(modal, ".quiz-panel");
       });
     });
     modal.querySelectorAll("[data-close-after]").forEach(el => {

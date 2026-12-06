@@ -87,6 +87,7 @@
     muteBtn.classList.toggle("muted", m);
     muteIcon.textContent = m ? "✕" : "♪";
     muteBtn.title = m ? t("hud.mute.off") : t("hud.mute.on");
+    muteBtn.setAttribute("aria-label", muteBtn.title);
   }
   muteBtn.addEventListener("click", () => {
     window.LFAudio.resume();
@@ -96,6 +97,15 @@
     document.dispatchEvent(new CustomEvent("audio:change"));
   });
   refreshMute();
+
+  // ============ SKIP LINK ============
+  // Focus main content directly instead of going through the hash router
+  document.getElementById("skipLink").addEventListener("click", (e) => {
+    e.preventDefault();
+    const main = document.getElementById("index");
+    main.scrollIntoView({ behavior: "instant", block: "start" });
+    main.focus({ preventScroll: true });
+  });
 
   // ============ SETTINGS BUTTON ============
   document.getElementById("settingsBtn").addEventListener("click", () => {
@@ -150,8 +160,11 @@
     activeSearch = (params.get("q") || "").trim();
     searchInput.value = activeSearch;
     searchClear.hidden = !activeSearch;
-    document.querySelectorAll("#filters .chip").forEach(c =>
-      c.classList.toggle("active", c.dataset.filter === activeFilter));
+    document.querySelectorAll("#filters .chip").forEach(c => {
+      const on = c.dataset.filter === activeFilter;
+      c.classList.toggle("active", on);
+      c.setAttribute("aria-pressed", String(on));
+    });
     renderCards({ instant: true });
   }
 
@@ -197,8 +210,12 @@
 
   filters.addEventListener("click", (e) => {
     if (!e.target.matches(".chip")) return;
-    document.querySelectorAll("#filters .chip").forEach(c => c.classList.remove("active"));
+    document.querySelectorAll("#filters .chip").forEach(c => {
+      c.classList.remove("active");
+      c.setAttribute("aria-pressed", "false");
+    });
     e.target.classList.add("active");
+    e.target.setAttribute("aria-pressed", "true");
     activeFilter = e.target.dataset.filter;
     window.LFAudio.click();
     syncManifestHash();
@@ -242,7 +259,7 @@
       <div class="spotlight-label">${escapeHtml(t("spotlight.label"))}</div>
       <div class="spotlight-glyph">${s.glyph || "🚀"}</div>
       <div class="spotlight-body">
-        <h3 class="spotlight-name">${escapeHtml(s.name)}</h3>
+        <h2 class="spotlight-name">${escapeHtml(s.name)}</h2>
         <div class="spotlight-tag">${escapeHtml(s.tagline)}</div>
         <p class="spotlight-desc">${escapeHtml(s.shortDesc)}</p>
       </div>
@@ -272,12 +289,14 @@
     const all = document.createElement("button");
     all.className = "source-chip" + (activeSource === "all" ? " active" : "");
     all.dataset.source = "all";
+    all.setAttribute("aria-pressed", String(activeSource === "all"));
     all.innerHTML = `${escapeHtml(t("news.allSources"))} <span class="count">${allNewsItems.length}</span>`;
     sourceFilters.appendChild(all);
     for (const [src, n] of sources) {
       const c = document.createElement("button");
       c.className = "source-chip" + (activeSource === src ? " active" : "");
       c.dataset.source = src;
+      c.setAttribute("aria-pressed", String(activeSource === src));
       c.innerHTML = `${escapeHtml(src)} <span class="count">${n}</span>`;
       sourceFilters.appendChild(c);
     }
@@ -295,7 +314,10 @@
     if (!chip) return;
     activeSource = chip.dataset.source;
     window.LFAudio.click();
-    sourceFilters.querySelectorAll(".source-chip").forEach(c => c.classList.toggle("active", c === chip));
+    sourceFilters.querySelectorAll(".source-chip").forEach(c => {
+      c.classList.toggle("active", c === chip);
+      c.setAttribute("aria-pressed", String(c === chip));
+    });
     applyNewsFilter();
   });
 
@@ -384,7 +406,27 @@
   const detailView = document.getElementById("detail");
   const compareView = document.getElementById("compare");
 
-  const BASE_TITLE = "LIFTOFF // Rocket Sim Index";
+  // Focus management across view changes: remember what opened a full-page
+  // view so focus can return there when the user comes back home.
+  let homeReturnFocus = null;
+  function captureHomeFocus() {
+    if (homeView.style.display !== "none") homeReturnFocus = document.activeElement;
+  }
+  function focusView(view) {
+    view.setAttribute("tabindex", "-1");
+    view.focus({ preventScroll: true });
+  }
+  function restoreHomeFocus() {
+    const el = homeReturnFocus;
+    homeReturnFocus = null;
+    if (el && el !== document.body && document.contains(el) && typeof el.focus === "function") {
+      el.focus();
+    }
+  }
+
+  // The document ships with the right localized title (prerendered /<lang>/
+  // pages are translated at build time), so restore that instead of a constant.
+  const BASE_TITLE = document.title;
   const BASE_DESC = document.querySelector('meta[name="description"]').getAttribute("content");
 
   function setMeta(title, description) {
@@ -423,7 +465,7 @@
           <button class="detail-share-btn" id="shareBtn">
             <span>${escapeHtml(t("detail.share"))}</span><span>↗</span>
           </button>
-          <span class="detail-share-msg" id="shareMsg" hidden>${escapeHtml(t("detail.shared"))}</span>
+          <span class="detail-share-msg" id="shareMsg" role="status" hidden>${escapeHtml(t("detail.shared"))}</span>
         </div>
       </div>
 
@@ -453,17 +495,17 @@
       </div>
 
       <section class="detail-section detail-long">
-        <div class="detail-section-title">${escapeHtml(t("detail.section.brief"))}</div>
+        <h2 class="detail-section-title">${escapeHtml(t("detail.section.brief"))}</h2>
         ${sim.longDesc.map(p => `<p>${escapeHtml(p)}</p>`).join("")}
       </section>
 
       <section class="detail-section">
-        <div class="detail-section-title">${escapeHtml(t("detail.section.bestFor"))}</div>
+        <h2 class="detail-section-title">${escapeHtml(t("detail.section.bestFor"))}</h2>
         <p style="font-size: 1.15rem; color: var(--ink); margin: 0;">${escapeHtml(sim.bestFor)}</p>
       </section>
 
       <section class="detail-section">
-        <div class="detail-section-title">${escapeHtml(t("detail.section.profile"))}</div>
+        <h2 class="detail-section-title">${escapeHtml(t("detail.section.profile"))}</h2>
         <div class="rating-grid">
           ${ratingItems.map(it => `
             <div class="rating-item">
@@ -478,21 +520,21 @@
       </section>
 
       <section class="detail-section">
-        <div class="detail-section-title">${escapeHtml(t("detail.section.prosCons"))}</div>
+        <h2 class="detail-section-title">${escapeHtml(t("detail.section.prosCons"))}</h2>
         <div class="pros-cons">
           <div class="pc-block pros">
-            <h4>${escapeHtml(t("detail.pros"))}</h4>
+            <h3>${escapeHtml(t("detail.pros"))}</h3>
             <ul>${sim.pros.map(p => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
           </div>
           <div class="pc-block cons">
-            <h4>${escapeHtml(t("detail.cons"))}</h4>
+            <h3>${escapeHtml(t("detail.cons"))}</h3>
             <ul>${sim.cons.map(c => `<li>${escapeHtml(c)}</li>`).join("")}</ul>
           </div>
         </div>
       </section>
 
       <section class="detail-section">
-        <div class="detail-section-title">${escapeHtml(t("detail.section.facts"))}</div>
+        <h2 class="detail-section-title">${escapeHtml(t("detail.section.facts"))}</h2>
         <ul class="facts-list">
           ${sim.quickFacts.map(f => `<li>${escapeHtml(f)}</li>`).join("")}
         </ul>
@@ -500,7 +542,7 @@
 
       ${related.length ? `
         <section class="detail-section">
-          <div class="detail-section-title">${escapeHtml(t("detail.section.related"))}</div>
+          <h2 class="detail-section-title">${escapeHtml(t("detail.section.related"))}</h2>
           <div class="related-grid">
             ${related.map(r => `
               <a class="related-card" href="#/sim/${r.id}">
@@ -584,12 +626,14 @@
     const simMatch = stripped.match(/^sim\/(.+)$/);
     if (simMatch && window.SIM_BY_ID[simMatch[1]]) {
       const sim = window.SIM_BY_ID[simMatch[1]];
+      captureHomeFocus();
       homeView.style.display = "none";
       compareView.classList.remove("active");
       compareView.innerHTML = "";
       detailView.classList.add("active");
       renderDetail(sim);
       window.scrollTo({ top: 0, behavior: "instant" });
+      focusView(detailView);
       return;
     }
 
@@ -605,17 +649,20 @@
 
     // Compare route
     if (/^compare(\/.*)?$/.test(stripped)) {
+      captureHomeFocus();
       homeView.style.display = "none";
       detailView.classList.remove("active");
       detailView.innerHTML = "";
       window.Compare.render();
       setMeta("Compare Sims // LIFTOFF", "Side-by-side comparison of rocket simulators.");
+      focusView(compareView);
       return;
     }
 
     // Default: home + optional in-page anchor
     const wasOther = detailView.classList.contains("active") || compareView.classList.contains("active");
     showHome();
+    if (wasOther) restoreHomeFocus();
     if (wasOther && stripped && !stripped.startsWith("sim/") && !stripped.startsWith("compare") && stripped !== "quiz") {
       const target = document.getElementById(stripped);
       if (target) requestAnimationFrame(() => target.scrollIntoView({ behavior: "smooth", block: "start" }));
@@ -649,7 +696,10 @@
   // ============ SERVICE WORKER (offline shell) ============
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", () => {
-      navigator.serviceWorker.register("sw.js").catch(() => {});
+      // Register against the app base so prerendered /<lang>/ pages share the
+      // root service worker (and its scope) instead of a broken per-folder one.
+      const base = (window.I18n && window.I18n.base) || "";
+      navigator.serviceWorker.register(base + "sw.js").catch(() => {});
     });
   }
 })();

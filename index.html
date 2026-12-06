@@ -11,11 +11,11 @@
 <meta name="theme-color" content="#04060f" />
 
 <link rel="canonical" href="https://alejandroruizdevilla.github.io/liftoff/" />
-<link rel="alternate" hreflang="en" href="https://alejandroruizdevilla.github.io/liftoff/?lang=en" />
-<link rel="alternate" hreflang="es" href="https://alejandroruizdevilla.github.io/liftoff/?lang=es" />
-<link rel="alternate" hreflang="fr" href="https://alejandroruizdevilla.github.io/liftoff/?lang=fr" />
-<link rel="alternate" hreflang="de" href="https://alejandroruizdevilla.github.io/liftoff/?lang=de" />
-<link rel="alternate" hreflang="pt" href="https://alejandroruizdevilla.github.io/liftoff/?lang=pt" />
+<link rel="alternate" hreflang="en" href="https://alejandroruizdevilla.github.io/liftoff/" />
+<link rel="alternate" hreflang="es" href="https://alejandroruizdevilla.github.io/liftoff/es/" />
+<link rel="alternate" hreflang="fr" href="https://alejandroruizdevilla.github.io/liftoff/fr/" />
+<link rel="alternate" hreflang="de" href="https://alejandroruizdevilla.github.io/liftoff/de/" />
+<link rel="alternate" hreflang="pt" href="https://alejandroruizdevilla.github.io/liftoff/pt/" />
 <link rel="alternate" hreflang="x-default" href="https://alejandroruizdevilla.github.io/liftoff/" />
 
 <!-- Analytics (privacy-friendly, no cookies). To enable: create a free account at
@@ -76,6 +76,8 @@
 </head>
 <body>
 
+<a class="skip-link" href="#index" id="skipLink" data-i18n="a11y.skip">Skip to content</a>
+
 <!-- ============ BOOT / LOADING SCREEN ============ -->
 <div id="boot" class="boot-screen" role="status" aria-live="polite">
   <div class="boot-stage">
@@ -131,13 +133,13 @@
   </div>
 </div>
 
-<canvas id="stars"></canvas>
-<div class="aurora"></div>
-<div class="grid-overlay"></div>
-<div class="cursor-glow" id="cursorGlow"></div>
+<canvas id="stars" aria-hidden="true"></canvas>
+<div class="aurora" aria-hidden="true"></div>
+<div class="grid-overlay" aria-hidden="true"></div>
+<div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
 
 <!-- ============ HUD ============ -->
-<div class="hud">
+<div class="hud" role="banner">
   <div class="hud-left">
     <span class="dot"></span>
     <span class="live" data-i18n="hud.sys">SYS · NOMINAL</span>
@@ -145,17 +147,17 @@
     <span class="hud-hide" data-i18n="hud.ctrl">CTRL · MISSION</span>
   </div>
   <div class="hud-right">
-    <button class="hud-btn" id="muteBtn" data-i18n-attr="title:hud.mute.on" title="Toggle sound">
-      <span id="muteIcon">♪</span>
+    <button class="hud-btn" id="muteBtn" data-i18n-attr="title:hud.mute.on,aria-label:hud.mute.on" title="Toggle sound" aria-label="Toggle sound">
+      <span id="muteIcon" aria-hidden="true">♪</span>
     </button>
-    <button class="hud-btn" id="settingsBtn" data-i18n-attr="title:hud.settings" title="Settings">⚙</button>
+    <button class="hud-btn" id="settingsBtn" data-i18n-attr="title:hud.settings,aria-label:hud.settings" title="Settings" aria-label="Settings"><span aria-hidden="true">⚙</span></button>
     <span id="utc">T+ 00:00:00</span>
     <span class="hud-hide" data-i18n="hud.loc">CAPE CANAVERAL</span>
   </div>
 </div>
 
 <!-- ============ HOME VIEW ============ -->
-<div id="home">
+<main id="home" tabindex="-1">
 
 <section class="hero">
   <div class="hero-text">
@@ -187,7 +189,7 @@
     </div>
   </div>
 
-  <div class="rocket-stage" id="rocketStage">
+  <div class="rocket-stage" id="rocketStage" aria-hidden="true">
     <div class="launch-ring"></div>
     <div class="launch-ring inner"></div>
     <div class="rocket-trail" id="rocketTrail"></div>
@@ -236,7 +238,7 @@
 </section>
 
 <!-- ============ TELEMETRY MARQUEE ============ -->
-<div class="telemetry">
+<div class="telemetry" aria-hidden="true">
   <div class="telemetry-track">
     <span>Δv = Isp · g₀ · ln(m₀/m_f)</span>
     <span>Saturn V — 3,408,200 lb thrust</span>
@@ -264,10 +266,10 @@
   <h2 class="section-title" data-i18n="news.title">Mission Briefing</h2>
   <p class="section-sub">
     <span data-i18n="news.sub">Real spaceflight news from around the world, refreshed daily.</span>
-    <span class="news-meta" id="newsMeta"><span data-i18n="news.updated">Updated</span> <span id="newsDate">—</span> · Source: Spaceflight News API</span>
+    <span class="news-meta" id="newsMeta" aria-live="polite"><span data-i18n="news.updated">Updated</span> <span id="newsDate">—</span> · Source: Spaceflight News API</span>
   </p>
 
-  <div class="source-filters" id="sourceFilters"></div>
+  <div class="source-filters" id="sourceFilters" role="group" data-i18n-attr="aria-label:a11y.sources" aria-label="Filter news by source"></div>
 
   <div class="news-grid" id="newsGrid">
     <div class="news-loading">
@@ -290,7 +292,7 @@
   <h2 class="section-title" data-i18n="launches.title">Upcoming Launches</h2>
   <p class="section-sub">
     <span data-i18n="launches.sub">Live countdowns to the next missions on the worldwide pad. Status, vehicle, mission, and orbit pulled from the public Launch Library 2 feed.</span>
-    <span class="news-meta" id="launchesMeta" data-i18n="launches.auto">Auto-refresh hourly · Source: The Space Devs</span>
+    <span class="news-meta" id="launchesMeta" aria-live="polite" data-i18n="launches.auto">Auto-refresh hourly · Source: The Space Devs</span>
   </p>
 
   <div class="recent-wrap" id="recentWrap" hidden>
@@ -326,9 +328,9 @@
   <div class="stats-charts" id="statsCharts"></div>
 
   <div class="news-footer">
-    <button class="btn" id="statsTableBtn">
+    <button class="btn" id="statsTableBtn" aria-expanded="false" aria-controls="statsTables">
       <span id="statsTableBtnLabel">View data table</span>
-      <span class="arrow">▤</span>
+      <span class="arrow" aria-hidden="true">▤</span>
     </button>
   </div>
   <div class="stats-tables" id="statsTables" hidden></div>
@@ -366,36 +368,36 @@
 </section>
 
 <!-- ============ MANIFEST ============ -->
-<main id="index">
+<section id="index" tabindex="-1">
   <div class="section-label" data-i18n="manifest.label">// 09 ENTRIES</div>
   <h2 class="section-title" data-i18n="manifest.title">The Launch Manifest</h2>
   <p class="section-sub" data-i18n="manifest.sub">Click any entry to open its full mission file. Filter by category, scan the specs, and dive in. No affiliate links, no sponsorships, no fluff.</p>
 
   <div class="search-wrap">
     <span class="search-icon">⌕</span>
-    <input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="Search by name, tag, or keyword…" data-i18n-attr="placeholder:manifest.search" />
-    <button class="search-clear" id="searchClear" data-i18n-attr="title:manifest.searchClear" title="Clear search" hidden>✕</button>
+    <input class="search-input" id="searchInput" type="search" autocomplete="off" placeholder="Search by name, tag, or keyword…" aria-label="Search by name, tag, or keyword…" data-i18n-attr="placeholder:manifest.search,aria-label:manifest.search" />
+    <button class="search-clear" id="searchClear" data-i18n-attr="title:manifest.searchClear,aria-label:manifest.searchClear" title="Clear search" aria-label="Clear search" hidden>✕</button>
   </div>
 
-  <div class="filters" id="filters">
-    <button class="chip active" data-filter="all" data-i18n="filter.all">All Systems</button>
-    <button class="chip" data-filter="model" data-i18n="filter.model">Model</button>
-    <button class="chip" data-filter="space" data-i18n="filter.space">Spaceflight</button>
-    <button class="chip" data-filter="game" data-i18n="filter.game">Game</button>
-    <button class="chip" data-filter="free" data-i18n="filter.free">Free</button>
-    <button class="chip" data-filter="realistic" data-i18n="filter.realistic">Hyper-real</button>
+  <div class="filters" id="filters" role="group" data-i18n-attr="aria-label:a11y.filters" aria-label="Filter simulators by category">
+    <button class="chip active" data-filter="all" aria-pressed="true" data-i18n="filter.all">All Systems</button>
+    <button class="chip" data-filter="model" aria-pressed="false" data-i18n="filter.model">Model</button>
+    <button class="chip" data-filter="space" aria-pressed="false" data-i18n="filter.space">Spaceflight</button>
+    <button class="chip" data-filter="game" aria-pressed="false" data-i18n="filter.game">Game</button>
+    <button class="chip" data-filter="free" aria-pressed="false" data-i18n="filter.free">Free</button>
+    <button class="chip" data-filter="realistic" aria-pressed="false" data-i18n="filter.realistic">Hyper-real</button>
   </div>
 
   <div class="grid" id="grid"></div>
-</main>
+</section>
 
-</div><!-- /home -->
+</main><!-- /home -->
 
 <!-- ============ DETAIL VIEW ============ -->
-<div id="detail" class="detail-view"></div>
+<div id="detail" class="detail-view" role="main"></div>
 
 <!-- ============ COMPARE VIEW ============ -->
-<div id="compare" class="compare-view"></div>
+<div id="compare" class="compare-view" role="main"></div>
 
 <!-- ============ QUIZ MODAL ============ -->
 <div id="quizModal" class="quiz-modal"></div>
@@ -407,7 +409,7 @@
 <div id="arcadeModal" class="quiz-modal"></div>
 
 <!-- ============ LAUNCH OVERLAY ============ -->
-<div class="launch-overlay" id="launchOverlay">
+<div class="launch-overlay" id="launchOverlay" aria-hidden="true">
   <div class="launch-grid"></div>
   <div class="launch-content">
     <div class="launch-status" id="launchStatus" data-i18n="launch.armed">SYSTEMS ARMED</div>
@@ -425,10 +427,11 @@
 <footer>
   <div class="ascii">▲ ▲ ▲</div>
   <div data-i18n="footer.eot">END OF TRANSMISSION · 2026 · BUILT FOR CURIOUS HUMANS</div>
-  <div style="margin-top: 8px; opacity: 0.6;" data-i18n="footer.verify">verify all prices and availability before purchase</div>
+  <div style="margin-top: 8px; opacity: 0.9;" data-i18n="footer.verify">verify all prices and availability before purchase</div>
 </footer>
 
 <script src="i18n.js"></script>
+<script src="a11y.js"></script>
 <script src="boot.js"></script>
 <script src="sims.js"></script>
 <script src="news.js"></script>

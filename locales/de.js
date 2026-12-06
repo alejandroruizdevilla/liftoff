@@ -494,3 +494,22 @@ window.I18n.registerPack("de", { dict: {
   "game.hint.lander": "← → drehen · ↑ / LEERTASTE Schub — oder halte die Tasten",
   "game.hint.sling": "Von der Sonde ziehen zum Zielen · loslassen zum Starten"
 } });
+
+// Page metadata (used by scripts/prerender.js for the per-language pages)
+window.I18n.registerPack("de", { dict: {
+  "meta.title": "LIFTOFF // Der Raketensimulator-Index",
+  "meta.desc": "Neun handverlesene Raketensimulatoren — von Modellraketen für den Küchentisch bis zu kompletten Apollo-Cockpits. Mit täglichen Raumfahrt-News, Live-Countdowns zu Starts und einem Empfehlungs-Quiz.",
+  "meta.og.title": "LIFTOFF // Der Raketensimulator-Index",
+  "meta.og.desc": "Neun handverlesene Raketensimulatoren — vom Modellraketenbau bis zum Apollo-Cockpit. Live-Startdaten, Statistiken und ein Δv-Rechner. EN · ES · FR · DE · PT.",
+  "meta.tw.desc": "Neun handverlesene Raketensimulatoren — vom Modellraketenbau bis zum Apollo-Cockpit."
+} });
+
+// Accessibility strings (merged into the dict above by registerPack)
+window.I18n.registerPack("de", { dict: {
+  "a11y.skip": "Zum Inhalt springen",
+  "a11y.filters": "Simulatoren nach Kategorie filtern",
+  "a11y.sources": "Nachrichten nach Quelle filtern",
+  "game.ctl.left": "Nach links drehen",
+  "game.ctl.up": "Schub",
+  "game.ctl.right": "Nach rechts drehen"
+} });

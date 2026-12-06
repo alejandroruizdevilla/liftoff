@@ -260,7 +260,22 @@ window.I18n = (function () {
 
       // Footer
       "footer.eot": "END OF TRANSMISSION · 2026 · BUILT FOR CURIOUS HUMANS",
-      "footer.verify": "verify all prices and availability before purchase"
+      "footer.verify": "verify all prices and availability before purchase",
+
+      // Page metadata (used by scripts/prerender.js for the per-language pages)
+      "meta.title": "LIFTOFF // Rocket Sim Index",
+      "meta.desc": "Nine hand-picked rocket simulators — from kitchen-table model rockets to full Apollo cockpits. With daily spaceflight news, live launch countdowns, and a recommendation quiz.",
+      "meta.og.title": "LIFTOFF // The Rocket Sim Index",
+      "meta.og.desc": "Nine hand-picked rocket simulators — model rocketry to Apollo cockpits. Live launch data, statistics, and a Δv calculator. EN · ES · FR · DE · PT.",
+      "meta.tw.desc": "Nine hand-picked rocket simulators — model rocketry to Apollo cockpits.",
+
+      // Accessibility
+      "a11y.skip": "Skip to content",
+      "a11y.filters": "Filter simulators by category",
+      "a11y.sources": "Filter news by source",
+      "game.ctl.left": "Rotate left",
+      "game.ctl.up": "Thrust",
+      "game.ctl.right": "Rotate right"
     },
 
     es: {
@@ -510,7 +525,22 @@ window.I18n = (function () {
       "boot.step.4": "NOMINAL · LISTO",
 
       "footer.eot": "FIN DE LA TRANSMISIÓN · 2026 · HECHO PARA CURIOSOS",
-      "footer.verify": "verifica precios y disponibilidad antes de comprar"
+      "footer.verify": "verifica precios y disponibilidad antes de comprar",
+
+      // Metadatos de página (los usa scripts/prerender.js para las páginas por idioma)
+      "meta.title": "LIFTOFF // Índice de Simuladores de Cohetes",
+      "meta.desc": "Nueve simuladores de cohetes seleccionados a mano — desde cohetes de aficionado caseros hasta cabinas completas del Apolo. Con noticias espaciales diarias, cuentas atrás de lanzamientos en vivo y un cuestionario de recomendación.",
+      "meta.og.title": "LIFTOFF // El Índice de Simuladores de Cohetes",
+      "meta.og.desc": "Nueve simuladores de cohetes seleccionados a mano — del modelismo a las cabinas del Apolo. Datos de lanzamientos en vivo, estadísticas y una calculadora de Δv. EN · ES · FR · DE · PT.",
+      "meta.tw.desc": "Nueve simuladores de cohetes seleccionados a mano — del modelismo a las cabinas del Apolo.",
+
+      // Accesibilidad
+      "a11y.skip": "Saltar al contenido",
+      "a11y.filters": "Filtrar simuladores por categoría",
+      "a11y.sources": "Filtrar noticias por fuente",
+      "game.ctl.left": "Girar a la izquierda",
+      "game.ctl.up": "Propulsión",
+      "game.ctl.right": "Girar a la derecha"
     }
   };
 
@@ -520,11 +550,29 @@ window.I18n = (function () {
   const PACKS = { es: "locales/es.js", fr: "locales/fr.js", de: "locales/de.js", pt: "locales/pt.js" };
   const loadedPacks = { en: true };
 
+  // App base URL, derived from where this script lives. Prerendered pages are
+  // served from /<lang>/ subfolders, so pack and service-worker URLs must not
+  // resolve against the page URL.
+  const BASE = (() => {
+    try { return new URL(".", document.currentScript.src).href; }
+    catch (_) { return ""; }
+  })();
+
   let locale = localStorage.getItem(STORAGE);
   if (!locale || !KNOWN.includes(locale)) {
     const nav = (navigator.language || "en").toLowerCase();
     locale = KNOWN.find(l => l !== "en" && nav.startsWith(l)) || "en";
   }
+  // Prerendered pages (es/, fr/, …) carry their language on <html>; the folder
+  // URL is an explicit language choice, so it wins over stored/detected and
+  // persists — same semantics as ?lang.
+  try {
+    const pre = document.documentElement.getAttribute("data-prerender-lang");
+    if (pre && KNOWN.includes(pre)) {
+      locale = pre;
+      localStorage.setItem(STORAGE, locale);
+    }
+  } catch (_) {}
   // ?lang=xx overrides and persists (shareable per-language URLs)
   try {
     const urlLang = new URLSearchParams(location.search).get("lang");
@@ -538,7 +586,7 @@ window.I18n = (function () {
     if (loadedPacks[name] || !PACKS[name]) return;
     loadedPacks[name] = "loading";
     const s = document.createElement("script");
-    s.src = PACKS[name];
+    s.src = BASE + PACKS[name];
     s.onerror = () => { loadedPacks[name] = false; };
     document.head.appendChild(s);
   }
@@ -602,5 +650,5 @@ window.I18n = (function () {
     return o ? Object.assign({}, s, o) : s;
   }
 
-  return { t, apply, set, get, sim, registerPack, locales: KNOWN.slice() };
+  return { t, apply, set, get, sim, registerPack, base: BASE, locales: KNOWN.slice() };
 })();

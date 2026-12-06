@@ -11,6 +11,8 @@ window.Arcade = (function () {
 
   let openId = null;
   let game = null; // { stop() } of the running game
+  let restoreFocus = null;
+  let untrap = null;
 
   function best(key) {
     const v = parseInt(localStorage.getItem(key) || "", 10);
@@ -39,32 +41,38 @@ window.Arcade = (function () {
     if (openId === id) return;
     if (game) { game.stop(); game = null; }
     openId = id;
+    const gameName = tt(id === "lander" ? "arcade.lander.name" : "arcade.sling.name");
     const modal = document.getElementById("arcadeModal");
+    restoreFocus = window.A11y ? window.A11y.remember() : null;
     modal.innerHTML = `
       <div class="quiz-backdrop" data-close></div>
-      <div class="quiz-panel arcade-panel" role="dialog" aria-modal="true">
+      <div class="quiz-panel arcade-panel" role="dialog" aria-modal="true" aria-label="${gameName}">
         <button class="quiz-close" data-close>${tt("game.close")} ✕</button>
         <div class="quiz-head">
-          <div class="quiz-eyebrow">${tt(id === "lander" ? "arcade.lander.name" : "arcade.sling.name")}</div>
+          <div class="quiz-eyebrow">${gameName}</div>
         </div>
-        <canvas class="arcade-canvas" id="arcadeCanvas" width="820" height="520"></canvas>
+        <canvas class="arcade-canvas" id="arcadeCanvas" width="820" height="520" role="img" aria-label="${gameName}" aria-describedby="arcadeHint"></canvas>
         <div class="arcade-bar">
-          <span class="arcade-hint" data-hint>${tt(id === "lander" ? "game.hint.lander" : "game.hint.sling")}</span>
+          <span class="arcade-hint" id="arcadeHint" data-hint>${tt(id === "lander" ? "game.hint.lander" : "game.hint.sling")}</span>
           <div class="arcade-actions">
-            <button class="btn" data-retry hidden><span data-retry-label>${tt("game.retry")}</span> <span class="arrow">↻</span></button>
-            <button class="btn primary" data-next hidden><span data-next-label>${tt("game.next")}</span> <span class="arrow">→</span></button>
+            <button class="btn" data-retry hidden><span data-retry-label>${tt("game.retry")}</span> <span class="arrow" aria-hidden="true">↻</span></button>
+            <button class="btn primary" data-next hidden><span data-next-label>${tt("game.next")}</span> <span class="arrow" aria-hidden="true">→</span></button>
           </div>
         </div>
         ${id === "lander" ? `
         <div class="lander-controls">
-          <button class="lander-btn" data-ctl="left" aria-label="rotate left">◀</button>
-          <button class="lander-btn thrust" data-ctl="up" aria-label="thrust">▲</button>
-          <button class="lander-btn" data-ctl="right" aria-label="rotate right">▶</button>
+          <button class="lander-btn" data-ctl="left" aria-label="${tt("game.ctl.left")}">◀</button>
+          <button class="lander-btn thrust" data-ctl="up" aria-label="${tt("game.ctl.up")}">▲</button>
+          <button class="lander-btn" data-ctl="right" aria-label="${tt("game.ctl.right")}">▶</button>
         </div>` : ""}
       </div>
     `;
     modal.classList.add("active");
     document.body.style.overflow = "hidden";
+    if (window.A11y) {
+      untrap = window.A11y.trap(modal);
+      window.A11y.focusPanel(modal, ".quiz-panel");
+    }
 
     modal.querySelectorAll("[data-close]").forEach(el => el.addEventListener("click", () => {
       if (window.LFAudio) window.LFAudio.click();
@@ -85,6 +93,8 @@ window.Arcade = (function () {
     modal.classList.remove("active");
     modal.innerHTML = "";
     document.body.style.overflow = "";
+    if (untrap) { untrap(); untrap = null; }
+    if (restoreFocus) { restoreFocus(); restoreFocus = null; }
   }
 
   // ==================================================================
@@ -521,8 +531,13 @@ window.Arcade = (function () {
     const r = modal.querySelector("[data-retry-label]"); if (r) r.textContent = tt("game.retry");
     const n = modal.querySelector("[data-next-label]"); if (n) n.textContent = tt("game.next");
     const c = modal.querySelector(".quiz-close"); if (c) c.textContent = tt("game.close") + " ✕";
+    const gameName = tt(openId === "lander" ? "arcade.lander.name" : "arcade.sling.name");
     const eye = modal.querySelector(".quiz-eyebrow");
-    if (eye) eye.textContent = tt(openId === "lander" ? "arcade.lander.name" : "arcade.sling.name");
+    if (eye) eye.textContent = gameName;
+    const panel = modal.querySelector(".quiz-panel"); if (panel) panel.setAttribute("aria-label", gameName);
+    const canvas = modal.querySelector("#arcadeCanvas"); if (canvas) canvas.setAttribute("aria-label", gameName);
+    const ctls = { left: "game.ctl.left", up: "game.ctl.up", right: "game.ctl.right" };
+    modal.querySelectorAll(".lander-btn").forEach(b => b.setAttribute("aria-label", tt(ctls[b.dataset.ctl])));
   });
 
   renderCardBests();

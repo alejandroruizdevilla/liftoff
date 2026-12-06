@@ -494,3 +494,22 @@ window.I18n.registerPack("fr", { dict: {
   "game.hint.lander": "← → pivoter · ↑ / ESPACE poussée — ou maintenez les boutons",
   "game.hint.sling": "Glissez depuis la sonde pour viser · relâchez pour lancer"
 } });
+
+// Page metadata (used by scripts/prerender.js for the per-language pages)
+window.I18n.registerPack("fr", { dict: {
+  "meta.title": "LIFTOFF // L'Index des Simulateurs de Fusées",
+  "meta.desc": "Neuf simulateurs de fusées triés sur le volet — des fusées modélistes de table de cuisine aux cockpits Apollo complets. Avec l'actualité spatiale quotidienne, des comptes à rebours de lancements en direct et un quiz de recommandation.",
+  "meta.og.title": "LIFTOFF // L'Index des Simulateurs de Fusées",
+  "meta.og.desc": "Neuf simulateurs de fusées triés sur le volet — du modélisme aux cockpits Apollo. Données de lancement en direct, statistiques et calculateur de Δv. EN · ES · FR · DE · PT.",
+  "meta.tw.desc": "Neuf simulateurs de fusées triés sur le volet — du modélisme aux cockpits Apollo."
+} });
+
+// Accessibility strings (merged into the dict above by registerPack)
+window.I18n.registerPack("fr", { dict: {
+  "a11y.skip": "Aller au contenu",
+  "a11y.filters": "Filtrer les simulateurs par catégorie",
+  "a11y.sources": "Filtrer les actualités par source",
+  "game.ctl.left": "Pivoter à gauche",
+  "game.ctl.up": "Poussée",
+  "game.ctl.right": "Pivoter à droite"
+} });

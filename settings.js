@@ -17,6 +17,8 @@ window.Settings = (function () {
 
   let state = load();
   let open = false;
+  let restoreFocus = null;
+  let untrap = null;
 
   function apply() {
     document.body.classList.toggle("reduce-motion", !!state.reduceMotion);
@@ -53,9 +55,15 @@ window.Settings = (function () {
 
   function show() {
     open = true;
+    const modal = document.getElementById("settingsModal");
+    restoreFocus = window.A11y ? window.A11y.remember() : null;
     render();
-    document.getElementById("settingsModal").classList.add("active");
+    modal.classList.add("active");
     document.body.style.overflow = "hidden";
+    if (window.A11y) {
+      untrap = window.A11y.trap(modal);
+      window.A11y.focusPanel(modal, ".set-panel");
+    }
     if (window.LFAudio) { window.LFAudio.resume(); window.LFAudio.click(); }
   }
 
@@ -63,10 +71,12 @@ window.Settings = (function () {
     open = false;
     document.getElementById("settingsModal").classList.remove("active");
     document.body.style.overflow = "";
+    if (untrap) { untrap(); untrap = null; }
+    if (restoreFocus) { restoreFocus(); restoreFocus = null; }
   }
 
   function chip(activeKey, currentKey, labelKey, sectionKey) {
-    return `<button class="set-chip${activeKey === currentKey ? " active" : ""}" data-section="${sectionKey}" data-value="${activeKey}">${t(labelKey)}</button>`;
+    return `<button class="set-chip${activeKey === currentKey ? " active" : ""}" aria-pressed="${activeKey === currentKey}" data-section="${sectionKey}" data-value="${activeKey}">${t(labelKey)}</button>`;
   }
 
   function row(labelKey, html) {
@@ -85,7 +95,7 @@ window.Settings = (function () {
 
     modal.innerHTML = `
       <div class="set-backdrop" data-close></div>
-      <div class="set-panel" role="dialog" aria-modal="true">
+      <div class="set-panel" role="dialog" aria-modal="true" aria-label="${t("settings.title")}">
         <button class="quiz-close" data-close>${t("settings.close")} ✕</button>
         <div class="set-head">
           <div class="set-eyebrow">⚙ ${t("settings.title")}</div>
@@ -95,32 +105,32 @@ window.Settings = (function () {
         <div class="set-list">
           ${row("settings.lang", `
             <div class="set-chiprow">
-              <button class="set-chip${lang === "en" ? " active" : ""}" data-section="lang" data-value="en">English</button>
-              <button class="set-chip${lang === "es" ? " active" : ""}" data-section="lang" data-value="es">Español</button>
-              <button class="set-chip${lang === "fr" ? " active" : ""}" data-section="lang" data-value="fr">Français</button>
-              <button class="set-chip${lang === "de" ? " active" : ""}" data-section="lang" data-value="de">Deutsch</button>
-              <button class="set-chip${lang === "pt" ? " active" : ""}" data-section="lang" data-value="pt">Português</button>
+              <button class="set-chip${lang === "en" ? " active" : ""}" aria-pressed="${lang === "en"}" data-section="lang" data-value="en" lang="en">English</button>
+              <button class="set-chip${lang === "es" ? " active" : ""}" aria-pressed="${lang === "es"}" data-section="lang" data-value="es" lang="es">Español</button>
+              <button class="set-chip${lang === "fr" ? " active" : ""}" aria-pressed="${lang === "fr"}" data-section="lang" data-value="fr" lang="fr">Français</button>
+              <button class="set-chip${lang === "de" ? " active" : ""}" aria-pressed="${lang === "de"}" data-section="lang" data-value="de" lang="de">Deutsch</button>
+              <button class="set-chip${lang === "pt" ? " active" : ""}" aria-pressed="${lang === "pt"}" data-section="lang" data-value="pt" lang="pt">Português</button>
             </div>
           `)}
 
           ${row("settings.sound", `
             <div class="set-chiprow">
-              <button class="set-chip${!muted ? " active" : ""}" data-section="sound" data-value="on">${t("settings.sound.on")}</button>
-              <button class="set-chip${muted ? " active" : ""}" data-section="sound" data-value="off">${t("settings.sound.off")}</button>
+              <button class="set-chip${!muted ? " active" : ""}" aria-pressed="${!muted}" data-section="sound" data-value="on">${t("settings.sound.on")}</button>
+              <button class="set-chip${muted ? " active" : ""}" aria-pressed="${muted}" data-section="sound" data-value="off">${t("settings.sound.off")}</button>
             </div>
           `)}
 
           ${row("settings.volume", `
             <div class="set-slider-wrap">
-              <input class="set-slider" type="range" min="0" max="100" value="${vol}" data-section="volume" ${muted ? "disabled" : ""} />
+              <input class="set-slider" type="range" min="0" max="100" value="${vol}" aria-label="${t("settings.volume")}" data-section="volume" ${muted ? "disabled" : ""} />
               <span class="set-slider-val">${vol}%</span>
             </div>
           `)}
 
           ${row("settings.motion", `
             <div class="set-chiprow">
-              <button class="set-chip${!state.reduceMotion ? " active" : ""}" data-section="motion" data-value="full">${t("settings.motion.full")}</button>
-              <button class="set-chip${state.reduceMotion ? " active" : ""}" data-section="motion" data-value="reduced">${t("settings.motion.reduced")}</button>
+              <button class="set-chip${!state.reduceMotion ? " active" : ""}" aria-pressed="${!state.reduceMotion}" data-section="motion" data-value="full">${t("settings.motion.full")}</button>
+              <button class="set-chip${state.reduceMotion ? " active" : ""}" aria-pressed="${state.reduceMotion}" data-section="motion" data-value="reduced">${t("settings.motion.reduced")}</button>
             </div>
           `)}
 
@@ -135,9 +145,9 @@ window.Settings = (function () {
 
           ${row("settings.accent", `
             <div class="set-chiprow set-accents">
-              <button class="set-chip set-accent-chip accent-orange${state.accent === "orange" ? " active" : ""}" data-section="accent" data-value="orange"><span class="dot"></span>${t("settings.accent.orange")}</button>
-              <button class="set-chip set-accent-chip accent-cyan${state.accent === "cyan" ? " active" : ""}" data-section="accent" data-value="cyan"><span class="dot"></span>${t("settings.accent.cyan")}</button>
-              <button class="set-chip set-accent-chip accent-green${state.accent === "green" ? " active" : ""}" data-section="accent" data-value="green"><span class="dot"></span>${t("settings.accent.green")}</button>
+              <button class="set-chip set-accent-chip accent-orange${state.accent === "orange" ? " active" : ""}" aria-pressed="${state.accent === "orange"}" data-section="accent" data-value="orange"><span class="dot" aria-hidden="true"></span>${t("settings.accent.orange")}</button>
+              <button class="set-chip set-accent-chip accent-cyan${state.accent === "cyan" ? " active" : ""}" aria-pressed="${state.accent === "cyan"}" data-section="accent" data-value="cyan"><span class="dot" aria-hidden="true"></span>${t("settings.accent.cyan")}</button>
+              <button class="set-chip set-accent-chip accent-green${state.accent === "green" ? " active" : ""}" aria-pressed="${state.accent === "green"}" data-section="accent" data-value="green"><span class="dot" aria-hidden="true"></span>${t("settings.accent.green")}</button>
             </div>
           `)}
         </div>
@@ -180,6 +190,9 @@ window.Settings = (function () {
         } else if (section === "accent") {
           set("accent", value);
         }
+        // Every change rebuilds the panel; keep focus on the equivalent chip
+        const again = modal.querySelector(`[data-section="${section}"][data-value="${value}"]`);
+        if (again) again.focus();
       });
     });
 

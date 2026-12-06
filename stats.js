@@ -293,6 +293,7 @@ window.Stats = (function () {
         if (window.LFAudio) window.LFAudio.click();
         const tables = document.getElementById("statsTables");
         tables.hidden = !tablesOpen;
+        btn.setAttribute("aria-expanded", String(tablesOpen));
         document.getElementById("statsTableBtnLabel").textContent = tt(tablesOpen ? "stats.table.hide" : "stats.table.show");
       });
     }
