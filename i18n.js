@@ -275,7 +275,19 @@ window.I18n = (function () {
       "a11y.sources": "Filter news by source",
       "game.ctl.left": "Rotate left",
       "game.ctl.up": "Thrust",
-      "game.ctl.right": "Rotate right"
+      "game.ctl.right": "Rotate right",
+
+      // Arcade: Meteor Run & Debris Patrol
+      "arcade.meteors.name": "Meteor Run",
+      "arcade.meteors.desc": "Full throttle through a meteor storm. Weave, dodge, and watch the sky fall faster the longer you last.",
+      "arcade.debris.name": "Debris Patrol",
+      "arcade.debris.desc": "Kessler syndrome, live. Blast the space junk into smaller junk — then blast that too.",
+      "game.hint.meteors": "← → steer — or drag on the field",
+      "game.hint.debris": "← → rotate · ↑ thrust · SPACE fire — or hold the buttons",
+      "game.speed": "SPEED",
+      "game.wave": "WAVE",
+      "game.wave.clear": "SECTOR CLEAR",
+      "game.ctl.fire": "Fire"
     },
 
     es: {
@@ -540,7 +552,19 @@ window.I18n = (function () {
       "a11y.sources": "Filtrar noticias por fuente",
       "game.ctl.left": "Girar a la izquierda",
       "game.ctl.up": "Propulsión",
-      "game.ctl.right": "Girar a la derecha"
+      "game.ctl.right": "Girar a la derecha",
+
+      // Arcade: Carrera de Meteoros y Patrulla de Chatarra
+      "arcade.meteors.name": "Carrera de Meteoros",
+      "arcade.meteors.desc": "A todo gas en plena lluvia de meteoros. Esquiva, zigzaguea y aguanta: el cielo cae cada vez más rápido.",
+      "arcade.debris.name": "Patrulla de Chatarra",
+      "arcade.debris.desc": "El síndrome de Kessler, en directo. Vuela la chatarra espacial en trozos más pequeños — y vuélalos también.",
+      "game.hint.meteors": "← → para moverte — o arrastra sobre el campo",
+      "game.hint.debris": "← → girar · ↑ propulsión · ESPACIO disparar — o mantén los botones",
+      "game.speed": "VEL",
+      "game.wave": "OLEADA",
+      "game.wave.clear": "SECTOR DESPEJADO",
+      "game.ctl.fire": "Disparar"
     }
   };
 

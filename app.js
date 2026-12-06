@@ -614,7 +614,7 @@
     }
 
     // Arcade routes
-    const arcadeMatch = stripped.match(/^arcade\/(lander|slingshot)$/);
+    const arcadeMatch = stripped.match(/^arcade\/(lander|slingshot|meteors|debris)$/);
     if (arcadeMatch) {
       window.Arcade.open(arcadeMatch[1]);
       return;

@@ -540,3 +540,17 @@ window.I18n.registerPack("pt", { dict: {
   "game.ctl.up": "Propulsão",
   "game.ctl.right": "Rodar para a direita"
 } });
+
+// Arcade: Meteor Run & Debris Patrol (merged into the dict above by registerPack)
+window.I18n.registerPack("pt", { dict: {
+  "arcade.meteors.name": "Corrida de Meteoros",
+  "arcade.meteors.desc": "A todo o gás sob uma chuva de meteoros. Desvia, serpenteia e aguenta — o céu cai cada vez mais depressa.",
+  "arcade.debris.name": "Patrulha de Sucata",
+  "arcade.debris.desc": "A síndrome de Kessler, ao vivo. Rebenta a sucata espacial em pedaços mais pequenos — e rebenta esses também.",
+  "game.hint.meteors": "← → para te moveres — ou arrasta no campo",
+  "game.hint.debris": "← → rodar · ↑ propulsão · ESPAÇO disparar — ou mantém os botões",
+  "game.speed": "VEL",
+  "game.wave": "VAGA",
+  "game.wave.clear": "SETOR LIVRE",
+  "game.ctl.fire": "Disparar"
+} });

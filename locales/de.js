@@ -513,3 +513,17 @@ window.I18n.registerPack("de", { dict: {
   "game.ctl.up": "Schub",
   "game.ctl.right": "Nach rechts drehen"
 } });
+
+// Arcade: Meteor Run & Debris Patrol (merged into the dict above by registerPack)
+window.I18n.registerPack("de", { dict: {
+  "arcade.meteors.name": "Meteor-Slalom",
+  "arcade.meteors.desc": "Vollgas durch den Meteorsturm. Ausweichen, schlängeln, durchhalten — der Himmel fällt immer schneller.",
+  "arcade.debris.name": "Schrott-Patrouille",
+  "arcade.debris.desc": "Kessler-Syndrom, live. Schieß den Weltraumschrott in kleinere Trümmer — und die gleich mit.",
+  "game.hint.meteors": "← → steuern — oder über das Feld ziehen",
+  "game.hint.debris": "← → drehen · ↑ Schub · LEERTASTE feuern — oder Buttons halten",
+  "game.speed": "TEMPO",
+  "game.wave": "WELLE",
+  "game.wave.clear": "SEKTOR FREI",
+  "game.ctl.fire": "Feuern"
+} });

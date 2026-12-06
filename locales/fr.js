@@ -513,3 +513,17 @@ window.I18n.registerPack("fr", { dict: {
   "game.ctl.up": "Poussée",
   "game.ctl.right": "Pivoter à droite"
 } });
+
+// Arcade: Meteor Run & Debris Patrol (merged into the dict above by registerPack)
+window.I18n.registerPack("fr", { dict: {
+  "arcade.meteors.name": "Course aux Météores",
+  "arcade.meteors.desc": "Plein gaz dans une pluie de météores. Slalomez, esquivez — le ciel tombe de plus en plus vite.",
+  "arcade.debris.name": "Patrouille des Débris",
+  "arcade.debris.desc": "Le syndrome de Kessler, en direct. Pulvérisez les débris spatiaux en morceaux plus petits — puis pulvérisez-les aussi.",
+  "game.hint.meteors": "← → pour vous déplacer — ou glissez sur le champ",
+  "game.hint.debris": "← → pivoter · ↑ poussée · ESPACE tirer — ou maintenez les boutons",
+  "game.speed": "VIT",
+  "game.wave": "VAGUE",
+  "game.wave.clear": "SECTEUR DÉGAGÉ",
+  "game.ctl.fire": "Tirer"
+} });
