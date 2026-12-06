@@ -1,7 +1,7 @@
 window.Stats = (function () {
   const tt = (k, v) => (window.I18n ? window.I18n.t(k, v) : k);
 
-  // Curated snapshot (early 2026) of worldwide orbital launch attempts,
+  // Curated snapshot (refreshed 2026-12) of worldwide orbital launch attempts,
   // compiled from public launch logs. Figures are approximate — the exact
   // count varies slightly depending on how failures on the pad are tallied.
   const YEARLY = [
@@ -12,9 +12,9 @@ window.Stats = (function () {
     { year: 2020, attempts: 114, successes: 104 },
     { year: 2021, attempts: 146, successes: 135 },
     { year: 2022, attempts: 186, successes: 179 },
-    { year: 2023, attempts: 223, successes: 211 },
-    { year: 2024, attempts: 261, successes: 253 },
-    { year: 2025, attempts: 324, successes: 313 }
+    { year: 2023, attempts: 235, successes: 223 },
+    { year: 2024, attempts: 273, successes: 266 },
+    { year: 2025, attempts: 341, successes: 329 }
   ];
 
   const COUNTRIES = [
