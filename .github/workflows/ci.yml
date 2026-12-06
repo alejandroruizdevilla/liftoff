@@ -20,7 +20,7 @@ jobs:
       - name: node --check every script
         run: |
           set -e
-          for f in *.js locales/*.js; do
+          for f in *.js locales/*.js scripts/*.js; do
             node --check "$f"
             echo "OK $f"
           done
@@ -41,6 +41,40 @@ jobs:
               console.log(l, "ok — sims:", sims, "dict keys:", Object.keys(acc.dict).length || "(inline)");
             }
           '
+
+  # Multilingual SEO prerender. GitHub Pages deploys this repo straight from
+  # main ("deploy from branch", no build step), so the simplest way to ship the
+  # per-language pages (es/, fr/, de/, pt/) is to generate them here and commit
+  # them back to main when they change. scripts/prerender.js is deterministic
+  # (no timestamps), so this only commits when index.html or a dictionary
+  # actually changed — and pushes made with GITHUB_TOKEN don't retrigger
+  # workflows, so there is no loop.
+  prerender:
+    name: Prerender localized pages
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+    needs: syntax
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Generate es/ fr/ de/ pt/
+        run: node scripts/prerender.js
+      - name: Commit regenerated pages if they changed
+        run: |
+          git add es fr de pt
+          if git diff --cached --quiet; then
+            echo "Prerendered pages are up to date"
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Prerender: regenerate localized pages"
+          git pull --rebase origin main
+          git push origin HEAD:main
 
   links:
     name: External link check
