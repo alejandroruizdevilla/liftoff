@@ -32,6 +32,7 @@ window.I18n.registerPack("fr", { dict: {
   "launches.sub": "Comptes à rebours en direct vers les prochaines missions sur les pas de tir du monde entier. Statut, lanceur, mission et orbite issus du flux public Launch Library 2.",
   "launches.refresh": "Actualiser le Programme",
   "launches.auto": "Actualisation auto chaque heure · Source : The Space Devs",
+  "launches.offline": "Hors ligne · calendrier d'exemple — flux en direct injoignable",
   "launches.loading": "Chargement du programme de lancement...",
   "launches.none": "Aucune mission à venir au programme.",
   "launches.tbd": "DATE À CONFIRMER",

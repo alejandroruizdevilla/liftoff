@@ -38,6 +38,7 @@ window.I18n.registerPack("pt", { dict: {
   "launches.sub": "Contagens decrescentes em direto para as próximas missões nas plataformas de todo o mundo. Estado, veículo, missão e órbita a partir do feed público Launch Library 2.",
   "launches.refresh": "Atualizar Agenda",
   "launches.auto": "Atualização automática a cada hora · Fonte: The Space Devs",
+  "launches.offline": "Offline · agenda de exemplo — feed ao vivo indisponível",
   "launches.loading": "A carregar a agenda de lançamentos...",
   "launches.none": "Sem missões próximas na agenda.",
   "launches.tbd": "DATA POR CONFIRMAR",

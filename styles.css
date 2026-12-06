@@ -551,6 +551,7 @@ h2.section-title {
   color: var(--cyan);
   margin-top: 12px;
 }
+.news-meta.meta-offline { color: var(--orange); }
 
 /* ========== NEWS ========== */
 .news-grid {

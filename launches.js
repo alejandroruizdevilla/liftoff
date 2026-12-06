@@ -2,6 +2,13 @@ window.Launches = (function () {
   const API = "https://ll.thespacedevs.com/2.3.0/launches/upcoming/?limit=8&mode=detailed";
   const CACHE_KEY = "liftoff_launches_v2";
   const TTL_MS = 60 * 60 * 1000; // 1 hour
+  const FETCH_TIMEOUT_MS = 4000; // fail fast so the fallback renders instead of a blank section
+
+  function fetchWithTimeout(url, opts = {}) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    return fetch(url, { ...opts, signal: ctrl.signal }).finally(() => clearTimeout(timer));
+  }
 
   // Curated emoji glyph for well-known providers (used when no logo is supplied).
   const PROVIDER_GLYPHS = {
@@ -85,14 +92,15 @@ window.Launches = (function () {
   }
 
   // Fallback content (dates computed at render time so they sit in the near future).
+  // Every entry is TBD: these are placeholders, never a real "Go for Launch".
   const FALLBACK = [
     { rocket: "Starship", mission: "Flight 12 · Suborbital Test", provider: "SpaceX", status: "TBD", offsetDays: 6 },
-    { rocket: "Falcon 9 Block 5", mission: "Starlink Group 17-29", provider: "SpaceX", status: "Go for Launch", offsetDays: 1 },
-    { rocket: "Electron", mission: "BlackSky Global 26", provider: "Rocket Lab", status: "Go for Launch", offsetDays: 2 },
-    { rocket: "Ariane 6", mission: "EUMETSAT MTG-S1", provider: "Arianespace", status: "Go for Launch", offsetDays: 4 },
+    { rocket: "Falcon 9 Block 5", mission: "Starlink Group 17-29", provider: "SpaceX", status: "TBD", offsetDays: 1 },
+    { rocket: "Electron", mission: "BlackSky Global 26", provider: "Rocket Lab", status: "TBD", offsetDays: 2 },
+    { rocket: "Ariane 6", mission: "EUMETSAT MTG-S1", provider: "Arianespace", status: "TBD", offsetDays: 4 },
     { rocket: "New Glenn", mission: "ESCAPADE Mars", provider: "Blue Origin", status: "TBD", offsetDays: 11 },
     { rocket: "Long March 5B", mission: "Tianzhou-9", provider: "CASC", status: "TBD", offsetDays: 8 },
-    { rocket: "H3-22S", mission: "GOSAT-GW", provider: "JAXA", status: "Go for Launch", offsetDays: 3 },
+    { rocket: "H3-22S", mission: "GOSAT-GW", provider: "JAXA", status: "TBD", offsetDays: 3 },
     { rocket: "Soyuz 2.1b", mission: "Glonass-K2", provider: "Roscosmos", status: "TBD", offsetDays: 9 }
   ];
 
@@ -112,7 +120,7 @@ window.Launches = (function () {
   }
 
   async function fetchFresh() {
-    const res = await fetch(API, { headers: { Accept: "application/json" } });
+    const res = await fetchWithTimeout(API, { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error("LL2 " + res.status);
     const data = await res.json();
     return data.results || [];
@@ -234,7 +242,7 @@ window.Launches = (function () {
       const cached = JSON.parse(localStorage.getItem(RECENT_KEY) || "null");
       if (cached && cached.ts && Date.now() - cached.ts < RECENT_TTL) return cached.items;
     } catch (_) {}
-    const res = await fetch(RECENT_API, { headers: { Accept: "application/json" } });
+    const res = await fetchWithTimeout(RECENT_API, { headers: { Accept: "application/json" } });
     if (!res.ok) throw new Error("LL2 " + res.status);
     const items = (await res.json()).results || [];
     localStorage.setItem(RECENT_KEY, JSON.stringify({ ts: Date.now(), items }));

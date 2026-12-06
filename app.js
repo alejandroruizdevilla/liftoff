@@ -331,13 +331,11 @@
     loadNews(true);
   });
 
-  // Boot finishes once BOTH news and launches are done
-  let _bootNewsDone = false, _bootLaunchesDone = false;
-  function tryFinishBoot() {
-    if (_bootNewsDone && _bootLaunchesDone && window.Boot) window.Boot.finish();
-  }
-  Promise.resolve(loadNews()).finally(() => { _bootNewsDone = true; tryFinishBoot(); });
-  Promise.resolve(loadLaunches()).finally(() => { _bootLaunchesDone = true; tryFinishBoot(); });
+  // The boot screen is cosmetic: kick off the data loads but never hold the
+  // reveal hostage to the network — sections fill in as responses arrive.
+  Promise.resolve(loadNews());
+  Promise.resolve(loadLaunches());
+  if (window.Boot) setTimeout(() => window.Boot.finish(), 1200);
 
   // ============ LAUNCHES ============
   const launchesGrid = document.getElementById("launchesGrid");
@@ -349,6 +347,12 @@
     }
     const result = await window.Launches.load(force);
     window.Launches.render(launchesGrid, result.items);
+    const meta = document.getElementById("launchesMeta");
+    if (meta) {
+      meta.dataset.i18n = result.fallback ? "launches.offline" : "launches.auto";
+      meta.textContent = t(meta.dataset.i18n);
+      meta.classList.toggle("meta-offline", !!result.fallback);
+    }
     if (window.Boot && !force) window.Boot.step(3);
   }
 

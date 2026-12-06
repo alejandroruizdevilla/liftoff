@@ -32,6 +32,7 @@ window.I18n.registerPack("de", { dict: {
   "launches.sub": "Live-Countdowns zu den nächsten Missionen auf den Startrampen der Welt. Status, Rakete, Mission und Orbit aus dem öffentlichen Launch-Library-2-Feed.",
   "launches.refresh": "Plan aktualisieren",
   "launches.auto": "Auto-Refresh stündlich · Quelle: The Space Devs",
+  "launches.offline": "Offline · Beispiel-Zeitplan — Live-Feed nicht erreichbar",
   "launches.loading": "Startplan wird geladen...",
   "launches.none": "Keine kommenden Missionen im Plan.",
   "launches.tbd": "DATUM OFFEN",

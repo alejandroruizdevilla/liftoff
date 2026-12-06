@@ -45,9 +45,12 @@ window.Stats = (function () {
   let live = null; // { y2025: {attempts, successes}, ytd: {year, attempts} }
 
   async function countOf(params) {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4000); // fail fast: the baked snapshot is a fine fallback
     const res = await fetch("https://ll.thespacedevs.com/2.3.0/launches/?limit=1&" + params, {
-      headers: { Accept: "application/json" }
-    });
+      headers: { Accept: "application/json" },
+      signal: ctrl.signal
+    }).finally(() => clearTimeout(timer));
     if (!res.ok) throw new Error("LL2 " + res.status);
     return (await res.json()).count;
   }

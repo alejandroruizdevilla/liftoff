@@ -43,8 +43,13 @@ window.News = (function () {
     }));
   }
 
+  const FETCH_TIMEOUT_MS = 4000; // fail fast so the fallback renders instead of a blank section
+
   async function fetchFresh() {
-    const res = await fetch(API, { headers: { Accept: "application/json" } });
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
+    const res = await fetch(API, { headers: { Accept: "application/json" }, signal: ctrl.signal })
+      .finally(() => clearTimeout(timer));
     if (!res.ok) throw new Error("API " + res.status);
     const data = await res.json();
     return data.results || [];
