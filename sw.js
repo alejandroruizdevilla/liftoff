@@ -2,7 +2,7 @@
 // Same-origin GETs are served stale-while-revalidate; API calls (news,
 // launch data) go straight to the network — the app already caches those
 // responses in localStorage with its own TTLs.
-const CACHE = "liftoff-v5";
+const CACHE = "liftoff-v6";
 const PRECACHE = [
   "./",
   "index.html",
@@ -22,6 +22,7 @@ const PRECACHE = [
   "launch.js",
   "quiz.js",
   "compare.js",
+  "render.js",
   "arcade.js",
   "settings.js",
   "app.js",

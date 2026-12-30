@@ -135,7 +135,9 @@ window.Arcade = (function () {
     const INK = cssVar("--ink", "#eef2ff"), DIM = cssVar("--ink-dim", "#8a93c2");
 
     const G = 24, THRUST = 64, ROT = 2.8, FUEL_BURN = 13;
-    const stars = Array.from({ length: 70 }, () => ({ x: Math.random() * W, y: Math.random() * H * 0.7, r: Math.random() * 1.3 + 0.3 }));
+    const backdrop = window.Render.sky(W, H, { hue: 232 });
+    const earth = window.Render.earth(46);
+    let ground;
 
     let terrain, padX0, padX1, padY, ship, over, raf = 0, last = 0;
     const keys = { left: false, right: false, up: false };
@@ -153,7 +155,8 @@ window.Arcade = (function () {
         terrain.push({ x: i * step, y });
       }
       padX0 = terrain[padStart].x; padX1 = terrain[padStart + 3].x; padY = terrain[padStart].y;
-      ship = { x: W * 0.12, y: 64, vx: 26, vy: 0, a: 0, fuel: 100 };
+      ground = paintGround();
+      ship = { x: W * 0.3, y: 64, vx: 26, vy: 0, a: 0, fuel: 100 };
       over = null;
       setButtons();
     }
@@ -163,6 +166,59 @@ window.Arcade = (function () {
       const i = Math.max(0, Math.min(terrain.length - 2, Math.floor(x / step)));
       const t = (x - terrain[i].x) / step;
       return terrain[i].y + (terrain[i + 1].y - terrain[i].y) * t;
+    }
+
+    // Ridge of distant mountains, then the cratered surface itself
+    function paintGround() {
+      const c = document.createElement("canvas");
+      c.width = W; c.height = H;
+      const g = c.getContext("2d");
+      g.fillStyle = "#171c34";
+      g.beginPath(); g.moveTo(0, H);
+      for (let x = 0, y = H * 0.66; x <= W + 40; x += 40) {
+        y = Math.max(H * 0.56, Math.min(H * 0.74, y + (Math.random() - 0.5) * 44));
+        g.lineTo(x, y);
+      }
+      g.lineTo(W, H); g.closePath(); g.fill();
+
+      g.beginPath(); g.moveTo(0, H);
+      terrain.forEach(p => g.lineTo(p.x, p.y));
+      g.lineTo(W, H); g.closePath();
+      const rock = g.createLinearGradient(0, H * 0.55, 0, H);
+      rock.addColorStop(0, "#9a9db0");
+      rock.addColorStop(0.45, "#50546c");
+      rock.addColorStop(1, "#1c1f32");
+      g.fillStyle = rock;
+      g.fill();
+      g.save();
+      g.clip();
+      for (let i = 0; i < 900; i++) {
+        g.fillStyle = Math.random() < 0.5 ? "rgba(0,0,0,0.22)" : "rgba(255,255,255,0.14)";
+        g.fillRect(Math.random() * W, H * 0.55 + Math.random() * H * 0.45, 2, 1.5);
+      }
+      for (let i = 0; i < 26; i++) {
+        const x = Math.random() * W, y = heightAt(x) + 10 + Math.random() * 70, r = 4 + Math.random() * 15;
+        g.fillStyle = "rgba(8,10,24,0.4)";
+        g.beginPath(); g.ellipse(x, y, r, r * 0.36, 0, 0, 7); g.fill();
+        g.strokeStyle = "rgba(225,230,255,0.3)"; g.lineWidth = 1.2;
+        g.beginPath(); g.ellipse(x, y, r, r * 0.36, 0, 0, Math.PI); g.stroke();
+      }
+      g.restore();
+
+      g.strokeStyle = "rgba(225,232,255,0.75)";
+      g.lineWidth = 1.5;
+      g.beginPath();
+      terrain.forEach((p, i) => (i ? g.lineTo(p.x, p.y) : g.moveTo(p.x, p.y)));
+      g.stroke();
+
+      // landing deck with hazard stripes
+      g.fillStyle = "#2b3154";
+      g.fillRect(padX0, padY - 1, padX1 - padX0, 8);
+      g.fillStyle = "#ffd966";
+      for (let x = padX0 + 3; x < padX1 - 6; x += 12) g.fillRect(x, padY + 2, 6, 3);
+      g.fillStyle = GREEN;
+      g.fillRect(padX0, padY - 2, padX1 - padX0, 3);
+      return c;
     }
 
     function setButtons() {
@@ -211,51 +267,36 @@ window.Arcade = (function () {
     }
 
     function draw(thrusting) {
-      ctx.fillStyle = "#04060f";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(238,242,255,0.7)";
-      stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
+      ctx.drawImage(backdrop, 0, 0);
+      ctx.drawImage(earth, W - 160, 36);
 
-      // terrain
-      ctx.beginPath();
-      ctx.moveTo(0, H);
-      terrain.forEach(p => ctx.lineTo(p.x, p.y));
-      ctx.lineTo(W, H);
-      ctx.closePath();
-      ctx.fillStyle = "#0d1230";
-      ctx.fill();
-      ctx.strokeStyle = "rgba(140,170,255,0.5)";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
+      ctx.drawImage(ground, 0, 0);
 
-      // pad
-      ctx.strokeStyle = GREEN;
-      ctx.lineWidth = 4;
-      ctx.beginPath(); ctx.moveTo(padX0, padY); ctx.lineTo(padX1, padY); ctx.stroke();
-      ctx.fillStyle = GREEN;
+      // pad beacons
+      const lit = Math.floor(Date.now() / 450) % 2 === 0;
+      for (const x of [padX0, padX1]) {
+        window.Render.glow(ctx, x, padY - 8, lit ? 13 : 7, "rgba(110,255,168,0.7)");
+        ctx.fillStyle = GREEN;
+        ctx.beginPath(); ctx.arc(x, padY - 8, 2.2, 0, 7); ctx.fill();
+      }
       ctx.font = "10px 'JetBrains Mono', monospace";
       ctx.textAlign = "center";
       ctx.fillText("▼", (padX0 + padX1) / 2, padY - 26 + Math.sin(Date.now() / 300) * 4);
 
-      // ship
+      // exhaust kicks up dust close to the ground
+      const floor = heightAt(ship.x);
+      if (thrusting && floor - ship.y < 90) {
+        ctx.fillStyle = "rgba(190,195,215,0.45)";
+        for (let i = 0; i < 16; i++) {
+          const dx = (Math.random() - 0.5) * 70;
+          ctx.beginPath(); ctx.arc(ship.x + dx, heightAt(ship.x + dx) - Math.random() * 9, Math.random() * 2.2 + 0.5, 0, 7); ctx.fill();
+        }
+      }
+
       ctx.save();
       ctx.translate(ship.x, ship.y);
       ctx.rotate(ship.a);
-      if (thrusting) {
-        ctx.fillStyle = ORANGE;
-        ctx.beginPath();
-        ctx.moveTo(-4, 13);
-        ctx.lineTo(0, 24 + Math.random() * 8);
-        ctx.lineTo(4, 13);
-        ctx.closePath();
-        ctx.fill();
-      }
-      ctx.fillStyle = INK;
-      ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 8); ctx.lineTo(-9, 8); ctx.closePath(); ctx.fill();
-      ctx.fillStyle = CYAN;
-      ctx.beginPath(); ctx.arc(0, -2, 3.4, 0, 7); ctx.fill();
-      ctx.strokeStyle = INK; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.moveTo(-7, 8); ctx.lineTo(-11, 13); ctx.moveTo(7, 8); ctx.lineTo(11, 13); ctx.stroke();
+      window.Render.rocket(ctx, { accent: ORANGE, thrust: thrusting, legs: true });
       ctx.restore();
 
       // HUD (drawn in-canvas so it re-translates automatically)
@@ -342,7 +383,8 @@ window.Arcade = (function () {
       { planets: [{ x: 0.55, y: 0.26, r: 18, m: 260000 }, { x: 0.55, y: 0.74, r: 18, m: 260000 }], target: { x: 0.90, y: 0.50, r: 22 }, start: { x: 0.08, y: 0.50 } },
       { planets: [{ x: 0.35, y: 0.60, r: 22, m: 340000 }, { x: 0.60, y: 0.28, r: 22, m: 340000 }, { x: 0.78, y: 0.68, r: 18, m: 240000 }], target: { x: 0.92, y: 0.16, r: 20 }, start: { x: 0.08, y: 0.85 } }
     ];
-    const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.3 }));
+    const backdrop = window.Render.sky(W, H, { hue: 250 });
+    const art = LEVELS.map((l, n) => l.planets.map((p, i) => window.Render.planet(p.r, n + i)));
 
     let level = 0, launches = 0, probe = null, dragging = null, over = null, won = false, raf = 0, last = 0;
 
@@ -414,13 +456,11 @@ window.Arcade = (function () {
     }
 
     function draw(lv) {
-      ctx.fillStyle = "#04060f";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(238,242,255,0.65)";
-      stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
+      ctx.drawImage(backdrop, 0, 0);
 
       // target ring
       const pulse = 1 + Math.sin(Date.now() / 260) * 0.08;
+      window.Render.glow(ctx, lv.target.x, lv.target.y, lv.target.r * 1.9, "rgba(110,255,168,0.3)");
       ctx.strokeStyle = GREEN; ctx.lineWidth = 2.5;
       ctx.setLineDash([6, 6]);
       ctx.beginPath(); ctx.arc(lv.target.x, lv.target.y, lv.target.r * pulse, 0, 7); ctx.stroke();
@@ -429,18 +469,20 @@ window.Arcade = (function () {
       ctx.beginPath(); ctx.arc(lv.target.x, lv.target.y, 3, 0, 7); ctx.fill();
 
       // planets
-      for (const pl of lv.planets) {
-        const g = ctx.createRadialGradient(pl.x - pl.r * 0.3, pl.y - pl.r * 0.3, pl.r * 0.2, pl.x, pl.y, pl.r);
-        g.addColorStop(0, "#3a4470"); g.addColorStop(1, "#171d3d");
-        ctx.fillStyle = g;
-        ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, 7); ctx.fill();
-        ctx.strokeStyle = "rgba(140,170,255,0.4)"; ctx.lineWidth = 1.5;
-        ctx.beginPath(); ctx.arc(pl.x, pl.y, pl.r, 0, 7); ctx.stroke();
-      }
+      lv.planets.forEach((pl, i) => window.Render.blit(ctx, art[level][i], pl.x, pl.y));
 
       // launcher
       ctx.strokeStyle = ORANGE; ctx.lineWidth = 2;
-      ctx.beginPath(); ctx.arc(lv.start.x, lv.start.y, 10, 0, 7); ctx.stroke();
+      ctx.beginPath(); ctx.arc(lv.start.x, lv.start.y, 14, 0, 7); ctx.stroke();
+      if (!probe) {
+        const aim = dragging || lv.target;
+        const dir = dragging ? -1 : 1;
+        ctx.save();
+        ctx.translate(lv.start.x, lv.start.y);
+        ctx.rotate(Math.atan2((aim.y - lv.start.y) * dir, (aim.x - lv.start.x) * dir));
+        window.Render.probe(ctx);
+        ctx.restore();
+      }
 
       // drag preview: short physics-simulated dotted path
       if (dragging) {
@@ -462,8 +504,11 @@ window.Arcade = (function () {
           if (i % 3 === 0) { ctx.globalAlpha = i / probe.trail.length; ctx.beginPath(); ctx.arc(p.x, p.y, 1.4, 0, 7); ctx.fill(); }
         });
         ctx.globalAlpha = 1;
-        ctx.fillStyle = CYAN;
-        ctx.beginPath(); ctx.arc(probe.x, probe.y, 5, 0, 7); ctx.fill();
+        ctx.save();
+        ctx.translate(probe.x, probe.y);
+        ctx.rotate(Math.atan2(probe.vy, probe.vx));
+        window.Render.probe(ctx);
+        ctx.restore();
       }
 
       // HUD
@@ -551,7 +596,9 @@ window.Arcade = (function () {
     const INK = cssVar("--ink", "#eef2ff"), DIM = cssVar("--ink-dim", "#8a93c2");
 
     const SHIP_Y = H - 64, SHIP_R = 11;
-    const stars = Array.from({ length: 90 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.7 + 0.3, r: Math.random() * 1.3 + 0.3 }));
+    const backdrop = window.Render.sky(W, H, { hue: 262, tile: true });
+    const stars = Array.from({ length: 40 }, () => ({ x: Math.random() * W, y: Math.random() * H, z: Math.random() * 0.7 + 0.3 }));
+    let scroll = 0;
 
     let ship, meteors, sparks, t, spawnIn, over, raf = 0, last = 0;
     const keys = { left: false, right: false };
@@ -617,7 +664,7 @@ window.Arcade = (function () {
             vx: (Math.random() - 0.5) * 60,
             a: Math.random() * Math.PI * 2,
             spin: (Math.random() - 0.5) * 2.4,
-            pts: rock(r)
+            art: window.Render.rock(rock(r), r)
           });
         }
         for (const m of meteors) { m.x += m.vx * dt; m.y += m.vy * dt; m.a += m.spin * dt; }
@@ -643,48 +690,39 @@ window.Arcade = (function () {
     }
 
     function draw() {
-      ctx.fillStyle = "#04060f";
-      ctx.fillRect(0, 0, W, H);
-      // starfield streams downward with the flight speed
-      ctx.fillStyle = "rgba(238,242,255,0.7)";
+      // nebula and speed streaks stream downward with the flight speed
+      if (!over) scroll = (scroll + fallSpeed() * 0.0012) % H;
+      ctx.drawImage(backdrop, 0, scroll);
+      ctx.drawImage(backdrop, 0, scroll - H);
+      ctx.strokeStyle = "rgba(200,220,255,0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
       for (const s of stars) {
-        s.y += (fallSpeed() * 0.25 * s.z) / 60;
+        if (!over) s.y += (fallSpeed() * 0.6 * s.z) / 60;
         if (s.y > H) { s.y -= H; s.x = Math.random() * W; }
-        ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill();
+        ctx.moveTo(s.x, s.y);
+        ctx.lineTo(s.x, s.y - fallSpeed() * s.z * 0.06);
       }
+      ctx.stroke();
 
-      // meteors
+      // meteors, each dragging a burning tail
       for (const m of meteors) {
-        ctx.save();
-        ctx.translate(m.x, m.y);
-        ctx.rotate(m.a);
-        const g = ctx.createRadialGradient(-m.r * 0.3, -m.r * 0.3, m.r * 0.2, 0, 0, m.r);
-        g.addColorStop(0, "#3a4470"); g.addColorStop(1, "#171d3d");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        m.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "rgba(140,170,255,0.4)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
+        const tx = m.x - m.vx * 0.22, ty = m.y - m.vy * 0.22;
+        const tail = ctx.createLinearGradient(m.x, m.y, tx, ty);
+        tail.addColorStop(0, "rgba(255,140,50,0.55)");
+        tail.addColorStop(1, "rgba(255,60,40,0)");
+        ctx.fillStyle = tail;
+        ctx.beginPath(); ctx.moveTo(m.x - m.r * 0.75, m.y); ctx.lineTo(tx, ty); ctx.lineTo(m.x + m.r * 0.75, m.y); ctx.closePath(); ctx.fill();
+        window.Render.blit(ctx, m.art, m.x, m.y, m.a);
       }
 
       // ship (hidden once destroyed; sparks carry the moment)
       if (!over) {
-        const tilt = Math.max(-0.35, Math.min(0.35, ship.vx / 900));
         ctx.save();
         ctx.translate(ship.x, SHIP_Y);
-        ctx.rotate(tilt);
-        ctx.fillStyle = ORANGE;
-        ctx.beginPath();
-        ctx.moveTo(-4, 13); ctx.lineTo(0, 24 + Math.random() * 7); ctx.lineTo(4, 13);
-        ctx.closePath(); ctx.fill();
-        ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 8); ctx.lineTo(-9, 8); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = CYAN;
-        ctx.beginPath(); ctx.arc(0, -2, 3.4, 0, 7); ctx.fill();
+        ctx.rotate(Math.max(-0.35, Math.min(0.35, ship.vx / 900)));
+        ctx.scale(1.35, 1.35);
+        window.Render.rocket(ctx, { accent: ORANGE, thrust: true });
         ctx.restore();
       }
 
@@ -774,26 +812,17 @@ window.Arcade = (function () {
     const INK = cssVar("--ink", "#eef2ff"), DIM = cssVar("--ink-dim", "#8a93c2");
 
     const ROT = 3.6, THRUST = 180, BULLET_V = 430, FIRE_CD = 0.22;
-    const stars = Array.from({ length: 80 }, () => ({ x: Math.random() * W, y: Math.random() * H, r: Math.random() * 1.3 + 0.3 }));
+    const backdrop = window.Render.sky(W, H, { hue: 215 });
+    const planet = window.Render.earth(330);
+    backdrop.getContext("2d").drawImage(planet, W / 2 - planet.width / 2, H - 120);
 
     let ship, bullets, chunks, sparks, wave, score, lives, over, banner, cooldown, raf = 0, last = 0;
     const keys = { left: false, right: false, up: false, fire: false };
 
-    function rock(r) {
-      const pts = [];
-      const n = 10;
-      for (let i = 0; i < n; i++) {
-        const a = (i / n) * Math.PI * 2;
-        const rr = r * (0.7 + Math.random() * 0.5);
-        pts.push({ x: Math.cos(a) * rr, y: Math.sin(a) * rr });
-      }
-      return pts;
-    }
-
     function chunk(x, y, r, speedScale) {
       const a = Math.random() * Math.PI * 2;
       const v = (26 + Math.random() * 44) * speedScale;
-      return { x, y, r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 7, spin: (Math.random() - 0.5) * 1.6, pts: rock(r) };
+      return { x, y, r, vx: Math.cos(a) * v, vy: Math.sin(a) * v, a: Math.random() * 7, spin: (Math.random() - 0.5) * 1.6, art: window.Render.junk(r) };
     }
 
     function spawnWave() {
@@ -929,45 +958,22 @@ window.Arcade = (function () {
     }
 
     function draw() {
-      ctx.fillStyle = "#04060f";
-      ctx.fillRect(0, 0, W, H);
-      ctx.fillStyle = "rgba(238,242,255,0.65)";
-      stars.forEach(s => { ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 7); ctx.fill(); });
-
-      for (const c of chunks) {
-        ctx.save();
-        ctx.translate(c.x, c.y);
-        ctx.rotate(c.a);
-        const g = ctx.createRadialGradient(-c.r * 0.3, -c.r * 0.3, c.r * 0.2, 0, 0, c.r);
-        g.addColorStop(0, "#3a4470"); g.addColorStop(1, "#171d3d");
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        c.pts.forEach((p, i) => i ? ctx.lineTo(p.x, p.y) : ctx.moveTo(p.x, p.y));
-        ctx.closePath();
-        ctx.fill();
-        ctx.strokeStyle = "rgba(140,170,255,0.4)";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-        ctx.restore();
-      }
+      ctx.drawImage(backdrop, 0, 0);
+      for (const c of chunks) window.Render.blit(ctx, c.art, c.x, c.y, c.a);
 
       ctx.fillStyle = CYAN;
-      for (const b of bullets) { ctx.beginPath(); ctx.arc(b.x, b.y, 2.4, 0, 7); ctx.fill(); }
+      for (const b of bullets) {
+        window.Render.glow(ctx, b.x, b.y, 9, "rgba(90,224,255,0.7)");
+        ctx.fillStyle = INK;
+        ctx.beginPath(); ctx.arc(b.x, b.y, 2, 0, 7); ctx.fill();
+      }
 
       if (!over && (ship.safe <= 0 || Math.floor(ship.safe * 8) % 2 === 0)) {
         ctx.save();
         ctx.translate(ship.x, ship.y);
         ctx.rotate(ship.a + Math.PI / 2);
-        if (keys.up) {
-          ctx.fillStyle = ORANGE;
-          ctx.beginPath();
-          ctx.moveTo(-4, 13); ctx.lineTo(0, 22 + Math.random() * 6); ctx.lineTo(4, 13);
-          ctx.closePath(); ctx.fill();
-        }
-        ctx.fillStyle = INK;
-        ctx.beginPath(); ctx.moveTo(0, -13); ctx.lineTo(9, 8); ctx.lineTo(-9, 8); ctx.closePath(); ctx.fill();
-        ctx.fillStyle = CYAN;
-        ctx.beginPath(); ctx.arc(0, -2, 3.4, 0, 7); ctx.fill();
+        ctx.scale(1.25, 1.25);
+        window.Render.rocket(ctx, { accent: ORANGE, thrust: keys.up });
         ctx.restore();
       }
 
